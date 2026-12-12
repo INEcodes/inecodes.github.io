@@ -29,7 +29,7 @@ for(const category of ['All',...new Set(projects.map(row=>row[1]))]){
 $('.filters button').click();
 render($('#papers'),papers);
 
-const canvas=$('canvas'), ctx=canvas.getContext('2d');
+const canvas=$('.hero canvas'), ctx=canvas.getContext('2d');
 const tau=Math.PI*2, {sin,cos}=Math;
 let mode=0, yaw=0, pitch=-.32, playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 let visible=true,drag=null,frame,last=0,cloud=[];
@@ -60,18 +60,21 @@ function build(){
 function draw(now){
  const delta=Math.min(50,now-last);last=now;
  if(playing&&!drag)yaw+=delta*.00013;
- const W=canvas.width,H=canvas.height,scale=Math.min(W,H)/8.25;
+ renderCloud(ctx,cloud,yaw,pitch);
+ if(playing&&visible)frame=requestAnimationFrame(draw);
+}
+function renderCloud(ctx,cloud,yaw,pitch,minSize=1){
+ const {width:W,height:H}=ctx.canvas,scale=Math.min(W,H)/8.25;
  const C=cos(yaw),S=sin(yaw),A=cos(pitch),B=sin(pitch);
  ctx.clearRect(0,0,W,H);
  ctx.globalCompositeOperation='lighter';
  for(const [x,y,z,color,brightness] of cloud){
   const X=C*x-S*z,Z=S*x+C*z,Y=A*y-B*Z,D=B*y+A*Z;
-  const f=12/(12-D), size=Math.max(1,scale*.018*f);
+  const f=12/(12-D), size=Math.max(minSize,scale*.018*f);
   ctx.globalAlpha=Math.min(.95,(.42+.087*D)*brightness);
   ctx.fillStyle=color;
   ctx.fillRect(W*.5+X*scale*f,H*.5+Y*scale*f,size,size);
  }
- if(playing&&visible)frame=requestAnimationFrame(draw);
 }
 function refresh(){
  cancelAnimationFrame(frame);
@@ -94,6 +97,7 @@ function playback(){
  $('#play').textContent=playing?'Ⅱ':'▶';
  $('#play').setAttribute('aria-label',playing?'Pause rotation':'Play rotation');
  refresh();
+ refreshOrb();
 }
 $('#play').onclick=()=>{playing=!playing;playback()};
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e};
@@ -110,6 +114,41 @@ canvas.onkeydown=e=>{
  pitch+=(e.key==='ArrowDown')*.15-(e.key==='ArrowUp')*.15;
  refresh();
 };
+const orb=$('#orb'), orbCtx=orb.getContext('2d');
+let orbPoints=[],orbAngle=0,orbFrame,orbVisible=false,orbLast=0;
+function resizeOrb(){
+ const width=orb.clientWidth;
+ orb.width=orb.height=Math.round(width*Math.min(2,devicePixelRatio||1));
+ // Ripple the latitude lines of a sphere, sampling smaller circles less densely.
+ const bands=Math.round(width/6)+12;
+ orbPoints=[];
+ for(let i=1;i<bands;i++){
+  const t=Math.PI*i/bands, count=Math.ceil(width*.75*sin(t));
+  for(let j=0;j<count;j++){
+   const u=tau*j/count, wave=sin(3*u+6*t);
+   const r=3.15+.48*wave*sin(t);
+   const color=wave>.6?'#d1ffe8':wave>-.25?'#60ffac':'#14b998';
+   orbPoints.push([r*sin(t)*cos(u),r*cos(t),r*sin(t)*sin(u),color,1]);
+  }
+ }
+ refreshOrb();
+}
+function drawOrb(now){
+ if(now-orbLast>=32 || !playing){
+  if(playing)orbAngle+=Math.min(50,now-orbLast)*.00024;
+  orbLast=now;
+  renderCloud(orbCtx,orbPoints,orbAngle,-.48,1.25*Math.min(2,devicePixelRatio||1));
+ }
+ if(playing)orbFrame=requestAnimationFrame(drawOrb);
+}
+function refreshOrb(){
+ cancelAnimationFrame(orbFrame);
+ orbLast=0;
+ if(orbVisible)drawOrb(performance.now());
+}
+new ResizeObserver(resizeOrb).observe(orb);
+new IntersectionObserver(([entry])=>{orbVisible=entry.isIntersecting;refreshOrb()}).observe(orb);
+
 build();resize();playback();
 window.addEventListener('resize',resize);
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh()}).observe(canvas);

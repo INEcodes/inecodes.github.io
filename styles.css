@@ -64,6 +64,17 @@ h1{font-size:14.6vw;margin:22px 0}.intro p{font-size:16px}
 :focus-visible{outline:2px solid var(--green);outline-offset:4px}
 #projects{scroll-margin-top:135px}
 .columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6vw}
+#about .columns{grid-template-areas:"title title" "bio skills" "orb skills";grid-template-rows:auto auto 1fr;row-gap:0}
+#about h2{grid-area:title}
+.bio{grid-area:bio}
+.expertise{grid-area:skills}
+#orb{grid-area:orb;position:sticky;top:12vh;align-self:start;width:min(100%,540px);height:auto;aspect-ratio:1;margin:3vw auto;pointer-events:none}
+@media(max-width:850px){
+ #about .columns{grid-template-areas:"title orb" "bio bio" "skills skills";grid-template-columns:1fr min(24vw,130px);gap:0 2vw;align-items:center}
+ #about h2{font-size:min(11.5vw,56px);margin:20px 0}
+ #orb{position:static;margin:0}
+ .expertise{margin-top:6vw}
+}
 .columns a{display:inline-block;color:var(--green);margin:0 18px 10px 0}
 .columns a:hover{text-decoration:underline}
 dl{display:flex;justify-content:space-between;margin:20px 0 30px}
