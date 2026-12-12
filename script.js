@@ -1,13 +1,8 @@
 const projects = [
- ['Voice customer agent','Speech','LiveKit · Twilio · Python','A voice assistant that schedules appointments and collects feedback. It handled five simultaneous calls with sub-second latency.'],
- ['Sanskrit text-to-speech','Speech','Python · Google Translation · Azure','I mapped Sanskrit characters in JSON and tested several transliteration methods for speech synthesis. The recognition pipeline reached 90% accuracy.','Sanskrit_Text-To-Speech'],
- ['Driver monitoring','Vision','OpenCV · Python','A computer vision system that tracks facial cues in real time to identify unsafe driving conditions.','Driver_Safety-Face-model'],
- ['Face detection system','Vision','OpenCV · Python · MySQL','I led a team of five that built a facial recognition system with 95% accuracy on a dataset of 13,000 images.','Face_recognition-opencv-'],
- ['Language guessing for Android Club','Language','NLP · AI/ML · Android','I worked with 30 teammates at Android Club VIT to train a program to identify which of five languages a sample uses.','Android-club-community-project'],
- ['Optical character recognition','Vision','OCR · GUI · AI','I added text recognition and a graphical interface to a face detection tool. We measured a 30% improvement in functionality and a 3% speed increase.','https://github.com/RahulJ15/Adaptxt'],
- ['AI agents','Language','Python · LLMs','I connected language models to Python workflows so an agent can carry out tasks during a conversation.','AI_Agents'],
- ['Résumé scanner','Language','NLP · LLMs','A document pipeline that extracts candidate information from résumés for analysis.','resume_scanner_hacktober'],
- ['Orpheus','Vision','Open source · NVIDIA Jetson','I contributed to a wildlife monitoring platform that processes animal calls and video on edge devices.','https://github.com/scottchronicity/orpheus']
+ ['ML production application','Systems','PyTorch · FastAPI · Docker · Oracle Cloud · React','I trained a CNN (CIFAR-10) and an RNN (AG News), exported them to TorchScript and serve them from a FastAPI container on an Oracle Cloud VM. A React frontend on Vercel calls the API, and CI runs linting and tests on every push.','ML-Production-Application','https://ml-production-application-frontend.vercel.app'],
+ ['Claude Code tool tracker','Systems','FastAPI · React · WebSockets · MCP','Hooks capture every tool call Claude Code makes and send it to a FastAPI service. A live React dashboard charts the calls, and an embedded MCP server lets Claude query its own usage.','Claude-Micro-Manager'],
+ ['Sentinel security audit harness','Systems','FastAPI · React · Supabase · Docker · DeepSeek','A QA agent harness that audits a git repository. A background worker runs gitleaks, semgrep and dependency audits, and can attack a live app with OWASP ZAP and a live LLM with garak and PyRIT. A DeepSeek agent triages the findings by severity with fixes, and reports export as SARIF for CI pipelines.'],
+ ['Voice customer agent','Speech','LiveKit · Twilio · Python','A voice assistant that schedules appointments and collects feedback. It handled five simultaneous calls with sub-second latency.']
 ];
 const papers = [
  ['Sanskrit transliteration and speech synthesis','','IEEE CI2A · 2026','Our system achieved 82.68% pronunciation similarity to human speech.','https://doi.org/10.1109/CI2A69097.2026.11577115'],
@@ -15,13 +10,14 @@ const papers = [
 ];
 const $ = s => document.querySelector(s);
 function render(container,rows){
- container.innerHTML=rows.map(([title,,stack,body,url])=>{
+ container.innerHTML=rows.map(([title,,stack,body,url,demo,demoLabel='Live demo'])=>{
    const link=url?.startsWith('https:')?url:'https://github.com/INEcodes/'+url;
-   return '<article><div><small>'+stack+'</small><h3>'+title+'</h3></div><p>'+body+'</p>'+
-    (url?'<a aria-label="Open '+title+'" href="'+link+'">↗</a>':'')+'</article>';
+   return '<article><div><small>'+stack+'</small><h3>'+title+'</h3></div><p>'+body+
+    (demo?' <a class="demo" href="'+demo+'" target="_blank" rel="noopener noreferrer">'+demoLabel+' ↗</a>':'')+'</p>'+
+    (url?'<a aria-label="Open '+title+'" href="'+link+'" target="_blank" rel="noopener noreferrer">↗</a>':'')+'</article>';
  }).join('');
 }
-for(const category of ['All','Speech','Vision','Language']){
+for(const category of ['All',...new Set(projects.map(row=>row[1]))]){
  const button=document.createElement('button');
  button.textContent=category;
  button.onclick=()=>{

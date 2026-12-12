@@ -74,6 +74,20 @@ dt{color:#aab4af;font-size:clamp(12px,1.2vw,16px)}
 .skills li{border:1px solid #39423e;border-radius:30px;padding:9px 14px;font-size:14px}
 article{position:relative}
 article a::after{content:"";position:absolute;inset:0}
+article a.demo{position:relative;z-index:1;font-size:15px;color:var(--green);white-space:nowrap}
+article a.demo::after{content:none}
+article a.demo:hover{text-decoration:underline}
+.contact-links{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.contact-links a{overflow-wrap:anywhere}
+footer .contact-links a:last-child{float:none;margin-top:0;display:flex}
+.hack-list{list-style:none;padding:0;margin:0;display:grid;gap:22px}
+.hack-list li{border-top:1px solid var(--line);padding-top:18px}
+.hack-list strong{display:block;font-size:18px;margin-bottom:6px}
+.hack-list span{display:block;color:#aab4af;line-height:1.5;margin-bottom:8px}
+.hack-list a{margin-bottom:0}
+.skill-groups{display:grid;gap:22px;margin-top:10px}
+.skill-groups h4{margin:0 0 10px;font:12px 'Courier New',monospace;text-transform:uppercase;letter-spacing:1.45px;color:#aab4af}
+.skill-groups .skills{margin:0}
 article:has(a):hover h3,article:focus-within h3{color:var(--green)}
 @media(min-width:851px){.intro{width:49%}.intro p{max-width:min(26em,38vw)}}
 @media(max-width:850px){.columns{grid-template-columns:1fr}.columns p{max-width:42em}}
